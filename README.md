@@ -33,8 +33,53 @@ Train default DreamerV2 as a baseline:
 
 `python3 train.py --logdir ~/logdir/minihack_corridor8/dreamerv2/0 --configs minihack --task Minihack_keycorridor8`
 
+For a paper-style THICK Dreamer run with W&B logging (1M environment steps),
+activate the Python environment and run from the repository root:
+
+```bash
+conda activate thick
+./scripts/train_minihack.sh escaperoomwater 0 2
+```
+
+The arguments are `<task> <seed> <physical GPU index>`. The paper reports
+MiniHack results over 7 seeds, so repeat with seeds `0` through `6`. W&B uses
+the existing login from `~/.netrc` (or `WANDB_API_KEY`) and defaults to the
+`THICK-MiniHack` project. Override the project or log root with
+`WANDB_PROJECT` and `THICK_LOG_ROOT`. KeyCorridor tasks automatically use the
+repository-recommended context sparsity scale of 1; other MiniHack tasks use
+the `thick_minihack` default of 10.
+
+### Atari100k
+
+The `atari100k` preset follows the environment and update protocol from the
+official DreamerV3 implementation: RGB 64x64 observations, action repeat 4,
+no sticky actions, minimal action set, 30 random no-ops, batch size 16,
+sequence length 64, and a replay ratio of 256. The 110K configured agent steps
+cover the 100K benchmark budget plus initial replay collection.
+
+Install the Atari ROMs once after creating the `thick` Conda environment:
+
+```bash
+AutoROM --accept-license --install-dir \
+  "$CONDA_PREFIX/lib/python3.8/site-packages/atari_py/atari_roms"
+```
+
+Run THICK Dreamer on Pong without W&B logging:
+
+```bash
+conda activate thick
+./scripts/train_atari100k.sh pong 0 2
+```
+
+The arguments are `<game> <seed> <physical GPU index>`. W&B remains disabled
+in this launcher until a project is explicitly supplied for the Atari runs.
+
 
 ### PinPad
+
+For a complete fresh-server setup, dependency troubleshooting, W&B
+configuration, smoke tests, and the paper-scale single-GPU pipeline, see
+[VISUALPINPAD_SETUP.md](VISUALPINPAD_SETUP.md).
 
 For the VisualPinpad experiments of our paper, first generate an exploration dataset with Plan2Explore:
 

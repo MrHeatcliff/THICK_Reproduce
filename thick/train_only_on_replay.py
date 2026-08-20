@@ -47,9 +47,12 @@ def main(argv):
 
   # WandB configs
   if config.use_wandb:
-    os.environ["WANDB_API_KEY"] = config.wandb.key
-    wandb.init(project=config.wandb.project, entity=config.wandb.entity, name=config.wandb.id,
-               sync_tensorboard=True, dir=logdir)
+    if config.wandb.key:
+      os.environ.setdefault("WANDB_API_KEY", config.wandb.key)
+    wandb.init(project=config.wandb.project, entity=config.wandb.entity or None,
+               name=config.wandb.id or None,
+               sync_tensorboard=True, dir=logdir,
+               mode='offline' if config.wandb.offline else 'online')
     wandb.config.update(config)
 
   import tensorflow as tf

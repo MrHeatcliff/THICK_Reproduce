@@ -10,6 +10,19 @@ import numpy as np
 from gym_minigrid.wrappers import *
 import tensorflow as tf
 
+
+class _ALECompat:
+
+  def __init__(self, ale):
+    self._ale = ale
+
+  def __getattr__(self, name):
+    return getattr(self._ale, name)
+
+  def getScreenRGB2(self, buffer):
+    return self._ale.getScreenRGB(buffer)
+
+
 class GymWrapper:
 
   def __init__(self, env, obs_key='image', act_key='action', env_obs_key='image'):
@@ -187,7 +200,7 @@ class Atari:
 
   def __init__(
       self, name, action_repeat=4, size=(84, 84), grayscale=True, noops=30,
-      life_done=False, sticky=True, all_actions=False):
+      life_done=False, sticky=True, all_actions=False, seed=None):
     assert size[0] == size[1]
     import gym.wrappers
     import gym.envs.atari
@@ -204,6 +217,14 @@ class Atari:
     env.spec = gym.envs.registration.EnvSpec('NoFrameskip-v0')
     self._env = gym.wrappers.AtariPreprocessing(
         env, noops, action_repeat, size[0], life_done, grayscale)
+    # Gym 0.17 calls the legacy ALE method name, removed by ALE 0.7.
+    if not hasattr(self._env.ale, 'getScreenRGB2'):
+      self._env.ale = _ALECompat(self._env.ale)
+    if seed is not None:
+      # Gym 0.17's AtariPreprocessing expects RandomState.randint(), whereas
+      # newer ALE integrations initialize NumPy's Generator API instead.
+      self._env.env.np_random = np.random.RandomState(seed)
+      self._env.action_space.seed(seed)
     self._size = size
     self._grayscale = grayscale
 
@@ -229,7 +250,7 @@ class Atari:
       image = image[..., None]
     return {
         'image': image,
-        'ram': self._env.env._get_ram(),
+        'ram': self._env.env.ale.getRAM(),
         'reward': reward,
         'is_first': False,
         'is_last': done,
@@ -243,7 +264,7 @@ class Atari:
       image = image[..., None]
     return {
         'image': image,
-        'ram': self._env.env._get_ram(),
+        'ram': self._env.env.ale.getRAM(),
         'reward': 0.0,
         'is_first': True,
         'is_last': False,
@@ -450,7 +471,7 @@ class OneHotAction:
     return self._env.reset()
 
   def _sample_action(self):
-    actions = self._env.act_space.n
+    actions = self._env.act_space[self._key].n
     index = self._random.randint(0, actions)
     reference = np.zeros(actions, dtype=np.float32)
     reference[index] = 1.0

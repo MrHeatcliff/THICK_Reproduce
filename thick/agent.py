@@ -146,6 +146,16 @@ class Agent(common.Module):
   def report(self, data):
     report = {}
     data = self.wm.preprocess(data)
+    if self.config.c_rssm:
+      embed = self.wm.encoder(data)
+      post, _ = self.wm.rssm.observe(
+          embed, data['action'], data['is_first'], rnn_sample=False)
+      context_changed = tf.cast(
+          tf.reduce_any(post['gates'] > 0, axis=-1), tf.float32)
+      context_change_rate = tf.reduce_mean(context_changed)
+      report['context_change_rate'] = context_change_rate
+      report['mean_context_duration'] = tf.math.divide_no_nan(
+          1.0, context_change_rate)
     for key in self.wm.heads['decoder'].cnn_keys:
       name = key.replace('/', '_')
       openl_tlim = self._max_t

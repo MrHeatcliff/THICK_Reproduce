@@ -10,7 +10,9 @@ def make_env(mode, config):
     elif suite == 'atari':
         env = common.Atari(
             task, config.action_repeat, config.render_size,
-            config.atari_grayscale)
+            config.atari_grayscale, sticky=config.atari_sticky,
+            all_actions=config.atari_all_actions,
+            seed=config.seed + (0 if mode == 'train' else 100000))
         env = common.OneHotAction(env)
     elif suite == 'crafter':
         assert config.action_repeat == 1

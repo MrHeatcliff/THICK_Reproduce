@@ -1,0 +1,16 @@
+# Experiment outputs and downloaded external repositories.
+logs/
+vendor/
+wandb/
+
+# Python and editor artifacts.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+
+# Local visual references and generated outputs.
+Screenshot*.png
+

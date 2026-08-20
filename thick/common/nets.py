@@ -36,7 +36,6 @@ class EnsembleRSSM(common.Module):
     self._std_act = std_act
     self._min_std = min_std
 
-    self._rnn_type = rnn_type
     self._cell = GRUCell(self._deter, norm=(rnn_norm == 'layer_norm'))
     self._cast = lambda x: tf.cast(x, prec.global_policy().compute_dtype)
 
